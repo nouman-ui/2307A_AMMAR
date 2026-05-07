@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Analyst Dashboard | EarthScape</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #1a0a2e;
+      color: #f0e6ff;
+      margin: 0;
+      display: flex;
+    }
+    .sidebar {
+      width: 220px;
+      background-color: #2d1b5e;
+      min-height: 100vh;
+      padding: 20px;
+      position: fixed;
+      border-right: 1px solid #5b3a9e;
+    }
+    .sidebar h5 {
+      color: #e0b0ff;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .sidebar a {
+      display: block;
+      color: #c9a8f5;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+    .sidebar a:hover {
+      background-color: #4a2a80;
+      color: #f0d0ff;
+    }
+    .main {
+      margin-left: 220px;
+      padding: 30px;
+      width: 100%;
+    }
+    .card {
+      background: #2d1b5e;
+      border: none;
+      color: #f0e6ff;
+      border-left: 6px solid #8b2fc9 !important;
+      border-radius: 10px;
+    }
+    .card h6 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 9999;
+    }
+    .user-msg {
+      background-color: #8b2fc9;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px 15px 0 15px;
+      margin: 6px 0;
+      max-width: 75%;
+      margin-left: auto;
+      text-align: right;
+      display: inline-block;
+    }
+    .bot-msg {
+      background-color: #4a2a80;
+      color: #f0e6ff;
+      padding: 8px 12px;
+      border-radius: 15px 15px 15px 0;
+      margin: 6px 0;
+      max-width: 75%;
+      margin-right: auto;
+      text-align: left;
+      display: inline-block;
+    }
+    #chatbotMessages > div {
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar">
+    <h5>🌿 EarthScape(AD)</h5>
+    <a href="#" class="sidebar-link" data-url="/analyst/home"><i class="fas fa-home me-2"></i> Dashboard</a>
+    <a href="#" class="sidebar-link" data-url="/analyst/upload"><i class="fas fa-upload me-2"></i> Upload Data</a>
+    <a href="#" class="sidebar-link" data-url="/analyst/visualize"><i class="fas fa-chart-line me-2"></i> Visualize</a>
+    <a href="#" class="sidebar-link" data-url="/analyst/model"><i class="fas fa-robot me-2"></i> Model</a>
+    <a href="#" class="sidebar-link" data-url="/analyst/alerts"><i class="fas fa-bell me-2"></i> Alerts</a>
+    <a href="#" class="sidebar-link" data-url="/analyst/profile"><i class="fas fa-user me-2"></i> Profile</a>
+    <a href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal"><i class="fas fa-comment-dots me-2"></i> Feedback</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+  </div>
+
+  <button id="toggleSidebar" class="btn btn-sm position-fixed" style="top: 20px; left: 230px; z-index: 1000; background:#4a2a80; color:#e0b0ff; border:1px solid #5b3a9e;">☰</button>
+
+  <div class="main mt-4">
+    <div class="main-content-wrapper">
+      <div class="admin-header d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <img src="{{ user.profile_img or '/static/default.jpg' }}" class="rounded-circle border" width="40" height="40" style="object-fit: cover; border-color:#8b2fc9 !important;">
+          <h5 class="mb-0" style="color:#e0b0ff;">👋 Welcome back, {{ user.username or 'Analyst' }}!</h5>
+        </div>
+        <div class="text-end" style="color:#c9a8f5;">
+          <i class="fas fa-circle-user me-1"></i> {{ user.email }}
+          <span class="badge ms-2" style="background:#8b2fc9;">{{ user.role or "Analyst" }}</span>
+        </div>
+      </div>
+
+      <div id="datetime" style="color:#c9a8f5;" class="mb-3"></div>
+
+      <div style="padding: 20px; background: linear-gradient(135deg, #2d1b5e, #1a0a2e); border-radius: 10px; box-shadow: 0 4px 8px rgba(139,47,201,0.2); max-width: 100%; margin: 0 auto 20px auto; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; border: 1px solid #5b3a9e;">
+        <h2 style="font-size: 1.8rem; color: #e0b0ff; margin-bottom: 10px;">
+          👋 Welcome to <span style="color: #f0d0ff;">EarthScape</span>
+        </h2>
+        <p style="font-size: 1.2rem; color: #c9a8f5; line-height: 1.6; margin: 0; padding:1%">
+          EarthScape Climate Agency is your smart platform for tracking and predicting climate data using real-time insights and machine learning. Here, you can easily forecast <strong style="color:#e0b0ff;">rainfall</strong>, <strong style="color:#e0b0ff;">temperature</strong>, or <strong style="color:#e0b0ff;">humidity</strong> by selecting your desired model and input values. The dashboard helps you stay informed with system tips, visualize trends, review climate alerts, and track your personal activity — including predictions made, visualizations created, and more — all in one responsive interface.
+        </p>
+      </div>
+
+      <div class="alert alert-dismissible fade show" role="alert" style="background:#3d2270; color:#e0b0ff; border:1px solid #5b3a9e;">
+        🌦 Tip: Check for climate anomalies in the Alerts section.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter: invert(1);"></button>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-3">
+            <h6>Assigned Records</h6>
+            <h4><i class="fas fa-database me-2" style="color:#e0b0ff;"></i> <span class="count" data-count="1200">0</span></h4>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-3">
+            <h6>Visualizations Created</h6>
+            <h4><i class="fas fa-chart-area me-2" style="color:#e0b0ff;"></i> <span class="count" data-count="48">0</span></h4>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-3">
+            <h6>Predictions Made</h6>
+            <h4><i class="fas fa-robot me-2" style="color:#e0b0ff;"></i> <span class="count" data-count="76">0</span></h4>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-3">
+            <h6>Alerts Reviewed</h6>
+            <h4><i class="fas fa-bell me-2" style="color:#e0b0ff;"></i> <span class="count" data-count="19">0</span></h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h5 class="mb-3"><i class="fas fa-lightbulb me-2" style="color:#f0d0ff;"></i> Analyst Tips</h5>
+        <p style="color:#c9a8f5;">Use the model tab to test different "Machine Learning" algorithms. You can also view historical trends and active anomalies under Alerts.</p>
+        <p style="color:#c9a8f5;">Want to contribute feedback? Click on the Feedback button in the sidebar.</p>
+      </div>
+
+      <div class="card p-4 mt-4">
+        <h5 class="mb-3"><i class="fas fa-history me-2" style="color:#ce93d8;"></i> Recent Activity</h5>
+        <ul class="list-group list-group-flush">
+          {% if recent_activities %}
+            {% for activity in recent_activities %}
+            <li class="list-group-item bg-transparent border-light" style="color:#c9a8f5;">
+              {{ activity.action }} at {{ activity.timestamp.strftime('%I:%M %p %d-%b-%Y') }}
+            </li>
+            {% endfor %}
+          {% else %}
+          <li class="list-group-item bg-transparent border-light" style="color:#c9a8f5;">No recent activity.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form id="feedback-form" class="modal-content border-0 shadow-lg rounded-4" style="background:#2d1b5e;">
+        <div class="modal-header" style="background:#4a2a80; color:#f0e6ff;">
+          <h5 class="modal-title"><i class="fas fa-comment-dots me-2"></i> Send Feedback...</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" style="background:#1a0a2e; color:#f0e6ff;">
+          <p style="color:#c9a8f5;">Your feedback helps us improve the analyst experience. Please share your thoughts or suggestions.</p>
+          <label for="message" class="form-label" style="color:#e0b0ff;">Message</label>
+          <textarea name="message" class="form-control" rows="4" required style="background:#2d1b5e; color:#f0e6ff; border-color:#5b3a9e;"></textarea>
+        </div>
+        <div class="modal-footer" style="background:#1a0a2e;">
+          <button type="submit" class="btn w-100" style="background:#8b2fc9; color:white; border:none;">
+            <i class="fas fa-paper-plane me-1"></i> Send
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container">
+    <div id="feedbackToast" class="toast align-items-center text-white border-0" role="alert" style="background:#8b2fc9;">
+      <div class="d-flex">
+        <div class="toast-body">✅ Feedback sent!</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="chatbotBubble" style="position: fixed; bottom: 90px; right: 20px; width: 400px; background: #2d1b5e; color: #f0e6ff; border-radius: 15px; display: none; flex-direction: column; box-shadow: 0 0 15px rgba(139,47,201,0.4); z-index: 1050; overflow: hidden; border: 1px solid #5b3a9e;">
+    <div style="background: #8b2fc9; padding: 10px 15px; border-top-left-radius: 15px; border-top-right-radius: 15px; display: flex; justify-content: space-between; align-items: center;">
+      <strong><i class="fas fa-robot me-2"></i>EarthScape Bot</strong>
+      <button id="closeChatbot" class="btn btn-sm rounded-circle" style="background:#4a2a80; color:#e0b0ff; line-height: 0;">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="chatbotMessages" style="padding: 10px; max-height: 300px; overflow-y: auto; font-size: 14px;">
+      <div style="color:#c9a8f5;">🌍 I'm your EarthScape assistant — how can I help you?</div>
+    </div>
+    <div style="padding: 10px; border-top: 1px solid #5b3a9e;">
+      <div class="input-group">
+        <input type="text" id="chatInput" class="form-control form-control-sm" placeholder="Ask anything about climate..." style="background:#1a0a2e; border-color:#5b3a9e; color:#f0e6ff;" />
+        <button id="sendChat" class="btn" style="background:#8b2fc9; color:white; border:none;">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button id="chatbotBtn" class="btn rounded-circle shadow" style="position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; z-index: 1051; background:#8b2fc9; color:white; border:none;">
+    <i class="fas fa-robot"></i>
+  </button>
+
+  <script>
+    $('#closeChatbot').on('click', function () { $('#chatbotBubble').fadeOut(); });
+
+    function sendChatMessage() {
+      const msg = $('#chatInput').val().trim();
+      if (msg === '') return;
+      $('#chatbotMessages').append(`<div class="user-msg">🧑 You: ${msg}</div>`);
+      $('#chatInput').val('');
+      $.post("/chatbot", { message: msg }, function (data) {
+        $('#chatbotMessages').append(`<div class="bot-msg">🤖 Bot: ${data.reply}</div>`);
+        $('#chatbotMessages').scrollTop($('#chatbotMessages')[0].scrollHeight);
+      }).fail(function () {
+        $('#chatbotMessages').append(`<div class="bot-msg">❌ Could not connect.</div>`);
+      });
+    }
+
+    $('#chatInput').on('keypress', function (e) { if (e.which === 13) sendChatMessage(); });
+    $('#sendChat').on('click', function () { sendChatMessage(); });
+    $('#chatbotBtn').on('click', function () { $('#chatbotBubble').fadeToggle(); });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.getElementById('feedback-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const message = this.querySelector('textarea[name="message"]').value;
+      fetch('/analyst/submit_feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'message=' + encodeURIComponent(message)
+      }).then(res => {
+        if (res.ok) {
+          new bootstrap.Toast(document.getElementById('feedbackToast')).show();
+          bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
+          this.reset();
+        }
+      });
+    });
+
+    $(document).on('click', '.sidebar-link', function (e) {
+      e.preventDefault();
+      const url = $(this).data('url');
+      $('.main-content-wrapper').html('<div class="text-center my-5"><div class="spinner-border" style="color:#8b2fc9;" role="status"></div></div>');
+      $.get(url, function (html) {
+        $('.main-content-wrapper').html(html);
+      }).fail(function () {
+        alert('❌ Page could not be loaded.');
+      });
+    });
+
+    $('.count').each(function () {
+      $(this).prop('Counter', 0).animate({ Counter: $(this).data('count') }, {
+        duration: 1000, easing: 'swing',
+        step: function (now) { $(this).text(Math.ceil(now)); }
+      });
+    });
+
+    $('#toggleSidebar').on('click', function () {
+      $('.sidebar').toggle();
+      $('.main').css('margin-left', $('.sidebar').is(':visible') ? '220px' : '0');
+    });
+
+    function updateDateTime() { document.getElementById("datetime").textContent = new Date().toLocaleString(); }
+    updateDateTime();
+    setInterval(updateDateTime, 60000);
+  </script>
+</body>
+</html>
